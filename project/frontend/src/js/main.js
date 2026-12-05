@@ -18,6 +18,10 @@ const icon = (name) => {
     grid: '<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',
     arrow: '<path d="M4 12h16m-6-6 6 6-6 6"/>',
     chevron: '<path d="m9 5 7 7-7 7"/>',
+    chevronLeft: '<path d="m15 5-7 7 7 7"/>',
+    turnLeft: '<path d="M4 5v5h5"/><path d="M5.2 15a7.5 7.5 0 1 0 .9-7.6L4 10"/>',
+    turnRight: '<path d="M20 5v5h-5"/><path d="M18.8 15a7.5 7.5 0 1 1-.9-7.6L20 10"/>',
+    swipe: '<path d="M3 12h18"/><path d="m7 8-4 4 4 4"/><path d="m17 8 4 4-4 4"/>',
     close: '<path d="M5 5 19 19M19 5 5 19"/>',
     person: '<circle cx="12" cy="7" r="3.2"/><path d="M5.5 20c1.4-3.4 3.8-5 6.5-5s5.1 1.6 6.5 5"/>',
     spark: '<path d="M12 3.5 13.2 9 18.5 10.2 13.2 11.4 12 16.5 10.8 11.4 5.5 10.2 10.8 9Z"/>',
@@ -64,7 +68,7 @@ function rack(list, label, eagerId = '') {
   return `<div class="rack-wrap"><div class="rack-line" aria-hidden="true"></div><div class="rack" tabindex="0" aria-label="${label}">${list.map((product) => `<a class="rack-item" href="#/product/${product.id}" data-product="${product.id}" draggable="false" aria-label="${product.name}, ${priceLabel(product)}">${hang(product, { eager: product.id === eagerId })}<span class="rack-item-name">${product.name}</span></a>`).join('')}</div></div>`;
 }
 
-const rackButtons = '<div class="rack-buttons"><button type="button" data-rack-dir="-1" aria-label="Предыдущий товар">←</button><button type="button" data-rack-dir="1" aria-label="Следующий товар">→</button></div>';
+const rackButtons = `<div class="rack-buttons"><button type="button" data-rack-dir="-1" aria-label="Предыдущий товар">${icon('chevronLeft')}</button><button type="button" data-rack-dir="1" aria-label="Следующий товар">${icon('chevron')}</button></div>`;
 
 function home() {
   return shell('home', `<section class="home-hero" data-enter><div class="hero-copy container"><p class="eyebrow">НОВАЯ КОЛЛЕКЦИЯ / ALVERO MAN</p><h1>Гардероб, который<br />хочется рассмотреть</h1><p>Мужская одежда на каждый день. Выберите вещь на рейле.</p></div>
@@ -72,13 +76,13 @@ function home() {
     <div class="rack-controls container"><div class="rack-current"><span class="rack-index"></span><strong></strong><span></span></div>${rackButtons}</div>
     <a class="primary-button hero-action" href="#/catalog">Исследовать коллекцию ${icon('arrow')}</a>
     <a class="text-link hero-look-link container" href="#/look">Собрать образ на манекене ${icon('arrow')}</a></section>
-    <section class="featured container"><div class="section-heading"><div><p class="eyebrow">АЛВЕРО / ВЫБОР СЕЗОНА</p><h2>Вещи в центре внимания</h2></div><a class="text-link" href="#/catalog">Смотреть всё ${icon('arrow')}</a></div><div class="product-grid">${featuredProducts.map(card).join('')}</div></section>`);
+    <section class="featured container"><div class="section-heading"><h2>Выбор сезона</h2><a class="text-link" href="#/catalog">Смотреть всё ${icon('arrow')}</a></div><div class="product-grid">${featuredProducts.map(card).join('')}</div></section>`);
 }
 
 function catalog(categoryId = '') {
   const active = categories.some((category) => category.id === categoryId) ? categoryId : '';
   const list = active ? products.filter((product) => product.category === active) : products;
-  return shell('catalog', `<section class="catalog-page container"><p class="eyebrow">ALVERO MAN / КОЛЛЕКЦИЯ</p><h1>Каталог</h1><p class="page-intro">Продуманный гардероб. Без лишнего.</p><div class="category-list" aria-label="Категории"><a class="chip ${active ? '' : 'selected'}" href="#/catalog">Все</a>${categories.map((category) => `<a class="chip ${active === category.id ? 'selected' : ''}" href="#/catalog/${category.id}">${category.label}</a>`).join('')}</div><div class="catalog-meta"><span>${list.length} моделей</span><span>Вещи можно качнуть курсором или пальцем</span></div><div class="product-grid">${list.map(card).join('')}</div></section>`);
+  return shell('catalog', `<section class="catalog-page container"><h1>Каталог</h1><p class="page-intro">Продуманный гардероб. Без лишнего.</p><div class="category-list" aria-label="Категории"><a class="chip ${active ? '' : 'selected'}" href="#/catalog">Все</a>${categories.map((category) => `<a class="chip ${active === category.id ? 'selected' : ''}" href="#/catalog/${category.id}">${category.label}</a>`).join('')}</div><div class="catalog-meta"><span>${list.length} моделей</span><span>Вещи можно качнуть курсором или пальцем</span></div><div class="product-grid">${list.map(card).join('')}</div></section>`);
 }
 
 function detailContent(product) {
@@ -90,7 +94,7 @@ function detailContent(product) {
 function productPage(id) {
   const product = productById(id);
   if (!product) return shell('', `<section class="container not-found"><h1>Товар не найден</h1><a class="primary-button" href="#/catalog">Вернуться в каталог ${icon('arrow')}</a></section>`);
-  return shell('catalog', `<section class="detail-page"><a class="back-link container" href="#/catalog">← Назад в каталог</a><div class="detail-layout"><div class="stage">${rack(products, 'Вещи на рейле. Листайте в стороны, чтобы сменить вещь', product.id)}<div class="rack-controls"><div class="rack-current"><span class="rack-index"></span><span>Листайте рейл, чтобы сменить вещь</span></div>${rackButtons}</div></div><div class="detail-content" aria-live="polite">${detailContent(product)}</div></div></section>`);
+  return shell('catalog', `<section class="detail-page"><a class="back-link container" href="#/catalog">${icon('chevronLeft')}Назад в каталог</a><div class="detail-layout"><div class="stage">${rack(products, 'Вещи на рейле. Листайте в стороны, чтобы сменить вещь', product.id)}<div class="rack-controls"><div class="rack-current"><span class="rack-index"></span><span>Листайте рейл, чтобы сменить вещь</span></div>${rackButtons}</div></div><div class="detail-content" aria-live="polite">${detailContent(product)}</div></div></section>`);
 }
 
 let currentLook = emptyLook();
@@ -109,16 +113,16 @@ function lookPanelHtml() {
 
 function lookStageHtml() {
   const [width, height] = lookSize;
-  return `<div class="look-turn-hint" data-turn-hint aria-hidden="true"><span>⟷</span> Проведите, чтобы повернуть</div>
+  return `<div class="look-turn-hint" data-turn-hint aria-hidden="true">${icon('swipe')} Проведите, чтобы повернуть</div>
     <div class="look-stage-frame" data-look-stage tabindex="0" role="img" aria-roledescription="поворотный манекен" aria-label="Манекен с образом. Стрелки влево и вправо поворачивают его"><img class="look-base" src="${mannequinUrl()}" width="${width}" height="${height}" alt="Манекен без лица" />${LOOK_SLOTS.map((slot) => {
     const id = currentLook[slot.id];
     return `<img class="look-layer${id ? ' is-on' : ''}" data-slot="${slot.id}" src="${id ? lookUrl(id) : mannequinUrl()}" width="${width}" height="${height}" alt="" ${id ? '' : 'hidden'} />`;
   }).join('')}</div>
-    <div class="look-turn-buttons"><button type="button" data-turn="-1" aria-label="Повернуть влево">↺</button><span data-turn-note></span><button type="button" data-turn="1" aria-label="Повернуть вправо">↻</button></div>`;
+    <div class="look-turn-buttons"><button type="button" data-turn="-1" aria-label="Повернуть влево">${icon('turnLeft')}</button><span data-turn-note></span><button type="button" data-turn="1" aria-label="Повернуть вправо">${icon('turnRight')}</button></div>`;
 }
 
 function lookPage() {
-  return shell('look', `<section class="look-page container"><p class="eyebrow">ALVERO MAN / ПРИМЕРКА</p><h1>Соберите образ</h1><p class="page-intro look-intro">Нажмите на вещь — она перелетит с вешалки на манекен. Или нажмите «Собрать образ»: сайт подберёт сочетание по цветам.</p>
+  return shell('look', `<section class="look-page container"><h1>Соберите образ</h1><p class="page-intro look-intro">Нажмите на вещь — она перелетит с вешалки на манекен. Или нажмите «Собрать образ»: сайт подберёт сочетание по цветам.</p>
     <div class="look-actions"><button type="button" class="primary-button" data-look="build">Собрать образ ${icon('spark')}</button><button type="button" class="ghost-button" data-look="reset">Снять всё</button></div>
     <div class="look-layout"><div class="look-stage">${lookStageHtml()}<p class="look-harmony"><strong>Цвета</strong><span data-look-harmony>${describeHarmony(currentLook)}</span></p></div>
     <div class="look-panel" data-look-panel>${lookPanelHtml()}</div></div></section>`);
@@ -346,7 +350,7 @@ function cartPage() {
   const priced = items.filter((item) => item.product.price !== null);
   const sum = priced.reduce((total, item) => total + item.product.price * item.quantity, 0);
   const total = priced.length === items.length ? money(sum) : priced.length ? `${money(sum)} + по запросу` : 'По запросу';
-  return shell('cart', `<section class="cart-page container"><p class="eyebrow">ALVERO MAN / ЗАКАЗ</p><h1>Корзина</h1><p class="page-intro">${items.length ? `${cartCount()} вещей в вашем заказе` : 'Пока здесь пусто'}</p>${items.length ? `<div class="cart-layout"><div class="cart-items">${items.map(({ product, size, quantity }) => `<article class="cart-item"><a href="#/product/${product.id}"><img src="${imageUrl(product)}" alt="${product.name}" /></a><div class="cart-item-info"><a href="#/product/${product.id}"><strong>${product.name}</strong></a><span>${product.color} · ${size}</span><div class="quantity"><button type="button" data-quantity="-1" data-id="${product.id}" data-size="${size}" aria-label="Уменьшить количество ${product.name}">−</button><span>${quantity}</span><button type="button" data-quantity="1" data-id="${product.id}" data-size="${size}" aria-label="Увеличить количество ${product.name}">+</button></div></div><b>${product.price === null ? 'По запросу' : money(product.price * quantity)}</b></article>`).join('')}</div><div class="cart-summary"><div><span>Доставка</span><span>Уточняется при заказе</span></div><div class="total"><strong>Итого</strong><strong>${total}</strong></div><button class="primary-button checkout-button" type="button" disabled title="Оформление появится после подключения backend">Оформление скоро появится ${icon('arrow')}</button><p>Приём заказов через сайт будет доступен после подключения backend.</p></div></div>` : `<a class="primary-button empty-action" href="#/catalog">Перейти в каталог ${icon('arrow')}</a>`}</section>`);
+  return shell('cart', `<section class="cart-page container"><h1>Корзина</h1><p class="page-intro">${items.length ? `${cartCount()} вещей в вашем заказе` : 'Пока здесь пусто'}</p>${items.length ? `<div class="cart-layout"><div class="cart-items">${items.map(({ product, size, quantity }) => `<article class="cart-item"><a href="#/product/${product.id}"><img src="${imageUrl(product)}" alt="${product.name}" /></a><div class="cart-item-info"><a href="#/product/${product.id}"><strong>${product.name}</strong></a><span>${product.color} · ${size}</span><div class="quantity"><button type="button" data-quantity="-1" data-id="${product.id}" data-size="${size}" aria-label="Уменьшить количество ${product.name}">−</button><span>${quantity}</span><button type="button" data-quantity="1" data-id="${product.id}" data-size="${size}" aria-label="Увеличить количество ${product.name}">+</button></div></div><b>${product.price === null ? 'По запросу' : money(product.price * quantity)}</b></article>`).join('')}</div><div class="cart-summary"><div><span>Доставка</span><span>Уточняется при заказе</span></div><div class="total"><strong>Итого</strong><strong>${total}</strong></div><button class="primary-button checkout-button" type="button" disabled title="Оформление появится после подключения backend">Оформление скоро появится ${icon('arrow')}</button><p>Приём заказов через сайт будет доступен после подключения backend.</p></div></div>` : `<a class="primary-button empty-action" href="#/catalog">Перейти в каталог ${icon('arrow')}</a>`}</section>`);
 }
 
 function syncBadge() {
@@ -589,6 +593,8 @@ function navigate() {
     landing = swap();
     if (landing) landing.firstElementChild.style.viewTransitionName = 'garment';
   });
+  // Браузер прерывает перелёт, если вкладка скрыта: это не ошибка, страница всё равно сменится.
+  transition.ready.catch(() => {});
   transition.finished.catch(() => {}).then(() => {
     if (!landing) return;
     landing.firstElementChild.style.removeProperty('view-transition-name');

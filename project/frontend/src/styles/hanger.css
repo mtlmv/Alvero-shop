@@ -107,7 +107,7 @@
 }
 
 .stage .rack-item {
-  transition: transform 0.45s, filter 0.45s, opacity 0.45s;
+  transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1), filter 0.3s ease, opacity 0.3s ease;
 }
 
 .stage .rack-item-name {
@@ -123,7 +123,7 @@
 /* Вещь опускается на рейл, когда карточку открыли без перелёта из каталога. */
 .rack-item.is-arriving .hang img {
   transform-origin: 50% 0;
-  animation: hang-on 0.5s cubic-bezier(0.3, 1.3, 0.45, 1) both;
+  animation: hang-on 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes hang-on {
@@ -139,7 +139,7 @@
 
 /* Описание мягко сменяется, когда на рейле выбрали другую вещь. */
 .detail-content.is-fresh > * {
-  animation: detail-in 0.32s ease both;
+  animation: detail-in 0.28s cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
 @keyframes detail-in {
@@ -178,17 +178,15 @@
    main получает .is-entering при каждой смене страницы (src/js/main.js, enterPage). */
 #content.is-entering[data-enter="page"] > section > *,
 #content.is-entering[data-enter="detail"] .detail-content > * {
-  animation: page-in 0.5s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+  animation: page-in 0.36s cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
 #content.is-entering > section > :nth-child(2),
-#content.is-entering .detail-content > :nth-child(2) { animation-delay: 50ms; }
+#content.is-entering .detail-content > :nth-child(2) { animation-delay: 40ms; }
 #content.is-entering > section > :nth-child(3),
-#content.is-entering .detail-content > :nth-child(3) { animation-delay: 100ms; }
-#content.is-entering > section > :nth-child(4),
-#content.is-entering .detail-content > :nth-child(4) { animation-delay: 150ms; }
-#content.is-entering > section > :nth-child(n + 5),
-#content.is-entering .detail-content > :nth-child(n + 5) { animation-delay: 200ms; }
+#content.is-entering .detail-content > :nth-child(3) { animation-delay: 80ms; }
+#content.is-entering > section > :nth-child(n + 4),
+#content.is-entering .detail-content > :nth-child(n + 4) { animation-delay: 120ms; }
 
 /* Рейл главной не сдвигаем — вещи на нём уже качаются; только проявляем. */
 #content.is-entering[data-enter="page"] > section > .rack-wrap {
@@ -198,7 +196,7 @@
 @keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(8px);
   }
 }
 
@@ -214,7 +212,7 @@
 }
 
 .bag-count.is-bumped {
-  animation: bump 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+  animation: bump 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes added {
@@ -224,14 +222,14 @@
 }
 
 @keyframes bump {
-  40% {
-    transform: scale(1.45);
+  35% {
+    transform: scale(1.3);
   }
 }
 
 /* Меню выезжает, а не появляется рывком. */
 .menu-panel:not([hidden]) {
-  animation: menu-in 0.22s ease both;
+  animation: menu-in 0.2s cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
 @keyframes menu-in {
@@ -250,4 +248,115 @@
   .detail-content.is-fresh > * {
     animation: none !important;
   }
+}
+
+/* ——— Поверхности браузера и иконки ———
+   Выделение, курсор ввода, переключатели и цифры — в палитре макета, а не по умолчанию. */
+::selection {
+  background: var(--navy);
+  color: var(--cream);
+}
+
+html {
+  accent-color: var(--navy);
+  caret-color: var(--brown);
+}
+
+.rack-index,
+.detail-price,
+.cart-item b,
+.cart-summary strong,
+.quantity span,
+.bag-count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* На тёплом фоне рейла коричневый должен быть темнее, чтобы читаться (WCAG AA). */
+.stage .rack-index,
+.rack-wrap + .rack-controls .rack-index {
+  color: #6f4529;
+}
+
+.rack-buttons button {
+  display: grid;
+  place-items: center;
+}
+
+.rack-buttons svg {
+  width: 20px;
+  height: 20px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.back-link svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) {
+  .back-link:hover svg {
+    transform: translateX(-3px);
+  }
+}
+
+.look-turn-buttons button {
+  display: grid;
+  place-items: center;
+}
+
+.look-turn-buttons svg {
+  width: 18px;
+  height: 18px;
+}
+
+.look-turn-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.look-turn-hint svg {
+  width: 16px;
+  height: 16px;
+  animation: hint-nudge 1.6s ease-in-out 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .look-turn-hint svg {
+    animation: none;
+  }
+}
+
+/* ——— Отклик на нажатие ———
+   Всё, что нажимается, чуть проседает: интерфейс «слышит» палец сразу. */
+.primary-button,
+.ghost-button,
+.chip,
+.rack-buttons button,
+.look-turn-buttons button,
+.look-slot,
+.look-pick,
+.quantity button,
+.icon-button {
+  transition-property: transform, background-color, color, border-color;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.primary-button:active:not(:disabled),
+.ghost-button:active,
+.chip:active,
+.rack-buttons button:active,
+.look-turn-buttons button:active,
+.look-slot:active,
+.look-pick:active,
+.quantity button:active,
+.icon-button:active {
+  transform: scale(0.97);
 }

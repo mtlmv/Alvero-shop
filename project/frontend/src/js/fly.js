@@ -88,7 +88,7 @@ export async function flyToMannequin({ from, fromSrc, frame, url }) {
     width: from.width + (to.width - from.width) * 0.55,
     height: from.height + (to.height - from.height) * 0.55,
   };
-  const duration = 760;
+  const duration = 700;
   const easing = 'cubic-bezier(0.33, 0.8, 0.25, 1)';
   const flight = ghost.animate([
     { ...px(from), transform: 'rotate(0deg)', offset: 0 },
@@ -107,6 +107,12 @@ export async function flyToMannequin({ from, fromSrc, frame, url }) {
     { opacity: 1, clipPath: 'inset(0 0 45% 0)', offset: 0.72 },
     { opacity: 1, clipPath: 'inset(0 0 0 0)' },
   ], { duration, easing: 'linear', fill: 'forwards' });
+
+  // Лёгкое размытие в момент смены картинок: глаз видит одну вещь, а не две наложенные.
+  ghost.animate(
+    [{ filter: 'blur(0)' }, { filter: 'blur(0)', offset: 0.4 }, { filter: 'blur(1.5px)', offset: 0.6 }, { filter: 'blur(0)', offset: 0.85 }, { filter: 'blur(0)' }],
+    { duration, easing: 'linear', fill: 'forwards' },
+  );
 
   await flight.finished;
   return {

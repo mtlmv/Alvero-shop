@@ -257,7 +257,7 @@
 
 .look-turn-hint span {
   display: inline-block;
-  animation: hint-nudge 1.6s ease-in-out infinite;
+  animation: hint-nudge 1.6s ease-in-out 3;
 }
 
 .look-turn-hint.is-gone {
@@ -282,7 +282,7 @@
 .look-turn-buttons span {
   flex: 0 1 auto;
   font-size: 11px;
-  color: var(--muted);
+  color: #4c5359; /* --muted на тёплом фоне сцены даёт 3.8:1, нужно 4.5:1 */
   text-align: center;
 }
 
