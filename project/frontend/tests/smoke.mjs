@@ -29,6 +29,7 @@ for (const product of products) {
   await access(new URL(`../assets/images/${product.image}`, import.meta.url));
 }
 assert.ok(railProducts.length >= 4 && railProducts.every(Boolean));
+assert.ok(railProducts.every((product) => product.category !== 'shoes'));
 assert.ok(featuredProducts.length === 4 && featuredProducts.every(Boolean));
 assert.equal(priceLabel({ price: null }), 'Цена по запросу');
 assert.match(priceLabel({ price: 4500 }), /^4\s500 ₽$/);

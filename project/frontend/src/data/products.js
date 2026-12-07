@@ -45,7 +45,7 @@ export const products = [
 export const productById = (id) => products.find((product) => product.id === id);
 
 // Вещи на рейле главной — в порядке развески.
-export const railProducts = ['jacket-brown-puffer', 'tee-burgundy-notch', 'jacket-navy-puffer', 'jeans-blue', 'polo-black-zip', 'shoe-taupe-penny', 'jacket-taupe-bomber', 'tee-navy-ribbed', 'jeans-indigo-pinstripe', 'shoe-navy-knit-sneaker'].map(productById);
+export const railProducts = ['jacket-brown-puffer', 'tee-burgundy-notch', 'jacket-navy-puffer', 'jeans-blue', 'polo-black-zip', 'jacket-taupe-bomber', 'tee-navy-ribbed', 'jeans-indigo-pinstripe'].map(productById);
 export const featuredProducts = ['jacket-navy-cable', 'polo-navy-buttons', 'jeans-grey-blue', 'shoe-black-penny'].map(productById);
 
 export const money = (value) => `${new Intl.NumberFormat('ru-RU').format(value)} ₽`;

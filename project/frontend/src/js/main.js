@@ -73,7 +73,6 @@ const rackButtons = `<div class="rack-buttons"><button type="button" data-rack-d
 function home() {
   return shell('home', `<section class="home-hero" data-enter><div class="hero-copy container"><p class="eyebrow">НОВАЯ КОЛЛЕКЦИЯ / ALVERO MAN</p><h1>Гардероб, который<br />хочется рассмотреть</h1><p>Мужская одежда на каждый день. Выберите вещь на рейле.</p></div>
     ${rack(railProducts, 'Вешалка с товарами. Прокручивайте в стороны')}
-    <div class="rack-controls container"><div class="rack-current"><span class="rack-index"></span><strong></strong><span></span></div>${rackButtons}</div>
     <a class="primary-button hero-action" href="#/catalog">Исследовать коллекцию ${icon('arrow')}</a>
     <a class="text-link hero-look-link container" href="#/look">Собрать образ на манекене ${icon('arrow')}</a></section>
     <section class="featured container"><div class="section-heading"><h2>Выбор сезона</h2><a class="text-link" href="#/catalog">Смотреть всё ${icon('arrow')}</a></div><div class="product-grid">${featuredProducts.map(card).join('')}</div></section>`);
@@ -363,9 +362,9 @@ function syncBadge() {
 const SCROLL_SWAY = 0.26;  // °/с качания на каждый пиксель прокрутки рейла
 const FLING = 220;         // на сколько мс вперёд «докатывается» рейл после броска мышью
 
-// Рейл: прокрутка пальцем, колесом, стрелками, кнопками и перетаскиванием мышью.
+// Рейл: горизонтальная прокрутка пальцем, стрелками и перетаскиванием мышью.
 // Вещи отстают от движения рейла и раскачиваются. onChange получает вещь в центре.
-function setupRack({ start, select = false, wheel = false, onChange }, signal) {
+function setupRack({ start, select = false, onChange = () => {} }, signal) {
   const rack = document.querySelector('.rack');
   const items = [...rack.querySelectorAll('.rack-item')];
   const hangs = items.map((item) => item.querySelector('.hang'));
@@ -397,13 +396,6 @@ function setupRack({ start, select = false, wheel = false, onChange }, signal) {
     requestAnimationFrame(update);
   }, { passive: true, signal });
 
-  if (wheel) {
-    rack.addEventListener('wheel', (event) => {
-      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-      event.preventDefault();
-      rack.scrollLeft += event.deltaY;
-    }, { passive: false, signal });
-  }
   rack.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
       event.preventDefault();
@@ -466,15 +458,7 @@ function setupRack({ start, select = false, wheel = false, onChange }, signal) {
 }
 
 function setupHomeRack(signal) {
-  setupRack({
-    wheel: true,
-    onChange: (index, id) => {
-      const product = productById(id);
-      document.querySelector('.rack-index').textContent = counter(index, railProducts.length);
-      document.querySelector('.rack-current strong').textContent = product.name;
-      document.querySelector('.rack-current > span:last-child').textContent = priceLabel(product);
-    },
-  }, signal);
+  setupRack({}, signal);
 }
 
 // Пока рейл листают, описание не дёргается: оно меняется, когда вещь остановилась.
